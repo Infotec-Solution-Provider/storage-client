@@ -49,3 +49,28 @@ npm run service:uninstall
 A remocao preserva os arquivos do wrapper e os logs em `.windows-service`. Esse diretorio e local e esta ignorado pelo Git.
 
 Depois de alterar codigo, dependencias ou migracoes, execute `npm run service:update`. O comando para o servico, prepara novamente a aplicacao e a inicia somente se toda a preparacao concluir com sucesso. Alteracoes somente no `.env` exigem apenas `npm run service:restart`.
+
+## Diagnosticar falhas na inicialização do Windows
+
+Se o client funcionar ao clicar em **Iniciar** no painel Serviços, confira o que aconteceu no último boot. Use o nome interno do serviço registrado na máquina caso ele seja diferente do padrão.
+
+```powershell
+$serviceName = 'InfotecStorageClient'
+$service = Get-CimInstance Win32_Service -Filter "Name='$serviceName'"
+if (-not $service) { throw "Serviço '$serviceName' não encontrado." }
+$service | Select-Object Name, DisplayName, State, StartMode, StartName, DelayedAutoStart
+sc.exe qfailure $serviceName
+
+$boot = (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
+Get-WinEvent -FilterHashtable @{
+    LogName = 'System'
+    ProviderName = 'Service Control Manager'
+    StartTime = $boot
+} -ErrorAction SilentlyContinue |
+    Where-Object { $_.Message -like "*$serviceName*" -or $_.Message -like "*$($service.DisplayName)*" } |
+    Select-Object TimeCreated, Id, Message
+```
+
+Compare os horários com os arquivos `*.wrapper.log` e `*.err.log` em `.windows-service/logs`. Se aparecer `EADDRINUSE`, identifique qual processo ocupou a porta configurada em `LISTEN_PORT` (padrão `3001`). Se o Windows registrar timeout no início do serviço, **Automático (Atraso na Inicialização)** pode ajudar a evitar a disputa por recursos durante o boot. A opção passa a valer no próximo boot. [Documentação da Microsoft](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info)
+
+Depois de corrigir a causa, confirme em uma reinicialização programada que o serviço fica em `Running` e que o client atende no endereço e na porta configurados antes de qualquer início manual.

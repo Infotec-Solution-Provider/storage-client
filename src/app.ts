@@ -20,7 +20,11 @@ app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
 
 const LISTEN_PORT = Number(process.env["LISTEN_PORT"]) || 3001;
 
-app.listen(LISTEN_PORT, () => {
+app.listen(LISTEN_PORT, (error) => {
+    if (error) {
+        throw error;
+    }
+
     logRoutes("/api/storage", [storageRoutes]);
     logRoutes("/api/waba", [wabaRoutes]);
     console.log("Server is running on port ", LISTEN_PORT);

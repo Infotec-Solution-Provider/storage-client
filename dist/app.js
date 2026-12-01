@@ -19,7 +19,10 @@ app.use((err, _req, res, _next) => {
     res.status(500).send({ message: "Internal server error", cause: err });
 });
 const LISTEN_PORT = Number(process.env["LISTEN_PORT"]) || 3001;
-app.listen(LISTEN_PORT, () => {
+app.listen(LISTEN_PORT, (error) => {
+    if (error) {
+        throw error;
+    }
     (0, utils_1.logRoutes)("/api/storage", [storage_controller_1.default]);
     (0, utils_1.logRoutes)("/api/waba", [waba_controller_1.default]);
     console.log("Server is running on port ", LISTEN_PORT);
