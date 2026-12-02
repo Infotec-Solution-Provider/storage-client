@@ -6,6 +6,7 @@ import { Readable } from "node:stream";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import prisma from "../../prisma";
+import { storageBasePath } from "../../storage-path";
 
 import LocalStorage from "./storages/local.storage";
 import Storage from "./storages/storage";
@@ -36,11 +37,9 @@ interface SaveFileMetadataOptions {
   date: Date;
 }
 
-const BASE_PATH =
-  process.env["STORAGE_PATH"] || path.join(process.cwd(), "uploads");
-const LOCAL_STORAGE = new LocalStorage(BASE_PATH);
+const LOCAL_STORAGE = new LocalStorage(storageBasePath);
 const CHUNK_UPLOAD_ROOT = path.join(tmpdir(), "infotec-storage-client-chunks");
-Logger.info(`Storage base path: ${BASE_PATH}`);
+Logger.info(`Storage base path: ${storageBasePath}`);
 
 class StorageService {
   constructor(private storage: Storage) { }
@@ -217,7 +216,7 @@ class StorageService {
     date?: Date | string;
   }) {
     // Valida se o arquivo existe e obtém o tamanho real
-    const fullPath = path.join(BASE_PATH, file.path);
+    const fullPath = path.join(storageBasePath, file.path);
     let stats;
     try {
       stats = await fs.stat(fullPath);

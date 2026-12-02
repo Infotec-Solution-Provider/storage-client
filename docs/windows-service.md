@@ -50,6 +50,12 @@ A remocao preserva os arquivos do wrapper e os logs em `.windows-service`. Esse 
 
 Depois de alterar codigo, dependencias ou migracoes, execute `npm run service:update`. O comando para o servico, prepara novamente a aplicacao e a inicia somente se toda a preparacao concluir com sucesso. Alteracoes somente no `.env` exigem apenas `npm run service:restart`.
 
+## Habilitar o healthcheck
+
+Configure um segredo exclusivo do agente em `STORAGE_HEALTH_AUTHORIZATION` no `.env` protegido. No painel administrativo, configure o mesmo valor no token do armazenamento correspondente e aplique a configuração. O `files-service` envia esse valor no cabeçalho `Authorization` pela rede privada do agente. A sonda responde em `GET /api/health` e verifica a leitura do SQLite e do diretório configurado pelo processo Windows. O resultado não contém o caminho nem os dados locais.
+
+Atualize primeiro um agente de homologação e confira o painel. A atualização preserva o SQLite, o diretório de armazenamento e a instalação do WinSW. Os agentes sem a sonda habilitada aparecem como **Não verificado** até a atualização e a configuração do segredo.
+
 ## Diagnosticar falhas na inicialização do Windows
 
 Se o client funcionar ao clicar em **Iniciar** no painel Serviços, confira o que aconteceu no último boot. Use o nome interno do serviço registrado na máquina caso ele seja diferente do padrão.

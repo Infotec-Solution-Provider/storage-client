@@ -9,8 +9,9 @@ const nanoid_1 = require("nanoid");
 const promises_1 = __importDefault(require("node:fs/promises"));
 const node_path_1 = __importDefault(require("node:path"));
 const prisma_1 = __importDefault(require("../../prisma"));
+const storage_path_1 = require("../../storage-path");
 const local_storage_1 = __importDefault(require("./storages/local.storage"));
-const BASE_PATH = process.env["STORAGE_PATH"] || node_path_1.default.join(process.cwd(), "uploads");
+const BASE_PATH = storage_path_1.storageBasePath;
 const LOCAL_STORAGE = new local_storage_1.default(BASE_PATH);
 utils_1.Logger.info(`Storage base path: ${BASE_PATH}`);
 class StorageService {

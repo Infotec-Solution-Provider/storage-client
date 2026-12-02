@@ -2,12 +2,14 @@ import { Logger, logRoutes } from '@in.pulse-crm/utils';
 import cors from 'cors';
 import "dotenv/config";
 import express, { NextFunction, Request, Response } from 'express';
+import { storageHealth } from './health';
 import storageRoutes from './modules/storage/storage.controller';
 import wabaRoutes from './modules/waba/waba.controller';
 
 const app = express();
 
 app.use(cors());
+app.get('/api/health', storageHealth);
 app.use(express.json());
 
 app.use("/api/storage", storageRoutes);
