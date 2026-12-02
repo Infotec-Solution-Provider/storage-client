@@ -74,3 +74,9 @@ Get-WinEvent -FilterHashtable @{
 Compare os horários com os arquivos `*.wrapper.log` e `*.err.log` em `.windows-service/logs`. Se aparecer `EADDRINUSE`, identifique qual processo ocupou a porta configurada em `LISTEN_PORT` (padrão `3001`). Se o Windows registrar timeout no início do serviço, **Automático (Atraso na Inicialização)** pode ajudar a evitar a disputa por recursos durante o boot. A opção passa a valer no próximo boot. [Documentação da Microsoft](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_delayed_auto_start_info)
 
 Depois de corrigir a causa, confirme em uma reinicialização programada que o serviço fica em `Running` e que o client atende no endereço e na porta configurados antes de qualquer início manual.
+
+## Falha do WinSW durante a rotação de logs
+
+O instalador usa `roll-by-size`, com limiar de 10 MiB e `keepFiles` igual a 14. O WinSW 2.12 pode encerrar com `System.ObjectDisposedException` em `RollingSizeTimeLogAppender.CopyStreamWithRotation` quando configurado com `roll-by-size-time`. A falha aparece no log Aplicativo do Windows, na origem `.NET Runtime`, seguida da interrupção do serviço. [Relato do WinSW](https://github.com/winsw/winsw/issues/1016)
+
+Em uma instalação existente com essa falha, guarde uma cópia protegida do XML do serviço, ajuste o bloco `<log>` para rotação por tamanho e mantenha os valores de `sizeThreshold` e `keepFiles`. Remova desse bloco `pattern` e `autoRollAtTime`. Reinicie o serviço em uma janela de manutenção e confira que ele atende no endereço e na porta configurados. A atualização normal do aplicativo não regrava o XML do serviço.

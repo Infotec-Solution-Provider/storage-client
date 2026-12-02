@@ -124,10 +124,8 @@ function Write-ServiceConfiguration {
   <resetfailure>1 hour</resetfailure>
   <stoptimeout>15 sec</stoptimeout>
   <logpath>$escapedLogDirectory</logpath>
-  <log mode="roll-by-size-time">
+  <log mode="roll-by-size">
     <sizeThreshold>10240</sizeThreshold>
-    <pattern>yyyyMMdd</pattern>
-    <autoRollAtTime>00:00:00</autoRollAtTime>
     <keepFiles>14</keepFiles>
   </log>
 </service>
