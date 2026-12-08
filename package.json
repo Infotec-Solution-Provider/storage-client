@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "ts-node-dev --transpile-only --respawn --ignore-watch node_modules ./src/app.ts",
     "start": "node ./dist/app.js",
-    "build": "tsc",
+    "build": "prisma generate --schema prisma/archive/schema.prisma && tsc",
+    "archive:db:deploy": "node ./dist/telephony-archive/db-prepare.js && prisma migrate deploy --schema prisma/archive/schema.prisma",
+    "archive:index": "node ./dist/telephony-archive/index-command.js",
+    "archive:start": "node ./dist/telephony-archive/app.js",
     "service:install": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/windows/service.ps1 Install",
     "service:start": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/windows/service.ps1 Start",
     "service:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/windows/service.ps1 Stop",

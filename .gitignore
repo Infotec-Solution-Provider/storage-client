@@ -5,3 +5,4 @@ generated
 uploads
 stored-files
 .windows-service
+/prisma/archive/*.db*

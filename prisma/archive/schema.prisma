@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../generated/telephony-archive"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("TELEPHONY_ARCHIVE_DATABASE_URL")
+}
+
+model ArchiveCatalog {
+  id              Int     @id
+  revision        Int
+  rootFingerprint String?
+}
+
+model ArchiveRecording {
+  id           String  @id
+  relativePath String  @unique
+  localAt      String
+  dateSource   String
+  operatorKey  String
+  customerCode Int?
+  mediaFormat  String
+  byteLength   BigInt
+  modifiedNs   BigInt
+  changedNs    BigInt
+  contentHash  String
+  ambiguous    Boolean @default(false)
+
+  @@index([localAt, id])
+}
